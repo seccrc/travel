@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block hero %}
+<div class="page-header">
+  <h2>{% if place %}✏️ 장소 수정{% else %}🌟 새 장소 추가{% endif %}</h2>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="card">
+  <form method="post">
+    <div class="form-group">
+      <label>카테고리</label>
+      <select name="category" required>
+        {% for c in categories %}
+        <option value="{{ c }}" {% if place and place.category == c %}selected{% endif %}>
+          {% if c == '맛집' %}🍽️ 맛집
+          {% elif c == '카페' %}☕ 카페
+          {% elif c == '숙소' %}🏨 숙소
+          {% else %}🗺️ 여행지{% endif %}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>이름 *</label>
+      <input type="text" name="name" required placeholder="장소 이름을 입력하세요" value="{{ place.name if place else '' }}">
+    </div>
+
+    <div class="form-group">
+      <label>지역</label>
+      <input type="text" name="region" placeholder="예: 서울, 제주, 도쿄, 파리" value="{{ place.region if place else '' }}">
+    </div>
+
+    <div class="form-group">
+      <label>주소</label>
+      <input type="text" name="address" placeholder="상세 주소" value="{{ place.address if place else '' }}">
+    </div>
+
+    <div class="form-group">
+      <label>전화번호</label>
+      <input type="tel" name="phone" placeholder="010-0000-0000" value="{{ place.phone if place else '' }}">
+    </div>
+
+    <div class="form-group">
+      <label>링크 (URL)</label>
+      <input type="url" name="link" placeholder="https://..." value="{{ place.link if place else '' }}">
+    </div>
+
+    <div class="form-group">
+      <label>사진 URL</label>
+      <input type="url" name="photo_url" placeholder="https://..." value="{{ place.photo_url if place else '' }}">
+    </div>
+
+    <div class="form-group">
+      <label>메모</label>
+      <textarea name="memo" placeholder="방문 후기, 추천 메뉴, 꿀팁 등을 적어두세요 ✍️">{{ place.memo if place else '' }}</textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block" style="font-size:1rem; margin-top:4px;">
+      {% if place %}💾 저장하기{% else %}✈️ 추가하기{% endif %}
+    </button>
+    <a href="/" class="btn btn-secondary btn-block" style="margin-top:10px;">← 취소</a>
+  </form>
+</div>
+
+{% endblock %}

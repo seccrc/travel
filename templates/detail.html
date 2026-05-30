@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block hero %}{% endblock %}
+
+{% block content %}
+
+{% if place.photo_url %}
+  <img src="{{ place.photo_url }}" class="detail-photo" alt="사진" onerror="this.style.display='none'">
+{% else %}
+  <div style="text-align:center; padding: 32px 0 16px; font-size: 4rem;">
+    {% if place.category == '맛집' %}🍽️
+    {% elif place.category == '카페' %}☕
+    {% elif place.category == '숙소' %}🏨
+    {% else %}🗺️{% endif %}
+  </div>
+{% endif %}
+
+<div class="card">
+  <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+    <span class="badge badge-{{ place.category }}">{{ place.category }}</span>
+    {% if place.region %}
+      <span style="color:#ccc; font-size:0.82rem; font-weight:700;">📍 {{ place.region }}</span>
+    {% endif %}
+  </div>
+
+  <div style="display:flex; align-items:center; gap:10px; margin-bottom:18px; flex-wrap:wrap;">
+    <h2 style="font-size:1.4rem; font-weight:900;">{{ place.name }}</h2>
+    <a href="https://map.kakao.com/link/search/{{ (place.address if place.address else ((place.region + ' ' + place.name) if place.region else place.name)) | urlencode }}"
+       target="_blank" rel="noopener"
+       class="btn"
+       style="background:#FFCD00; color:#3A1D1D; font-size:0.82rem; padding:6px 14px; font-weight:800;">
+      🗺️ 카카오맵
+    </a>
+  </div>
+
+  {% if place.address %}
+  <div class="detail-field">
+    <div class="label">주소</div>
+    <div class="value">📍 {{ place.address }}</div>
+  </div>
+  {% endif %}
+
+  {% if place.phone %}
+  <div class="detail-field">
+    <div class="label">전화번호</div>
+    <div class="value"><a href="tel:{{ place.phone }}">📞 {{ place.phone }}</a></div>
+  </div>
+  {% endif %}
+
+  {% if place.link %}
+  <div class="detail-field">
+    <div class="label">링크</div>
+    <div class="value"><a href="{{ place.link }}" target="_blank" rel="noopener">🔗 바로가기 →</a></div>
+  </div>
+  {% endif %}
+
+  {% if place.memo %}
+  <div class="detail-field" style="margin-top:18px; padding-top:16px; border-top: 1.5px dashed #f0ebe5;">
+    <div class="label">✍️ 메모</div>
+    <div class="value" style="white-space:pre-wrap; line-height:1.7; color:#555;">{{ place.memo }}</div>
+  </div>
+  {% endif %}
+
+  <div style="color:#ddd; font-size:0.75rem; margin-top:18px; font-weight:700; text-align:right;">
+    {{ place.created_at[:10] if place.created_at else '' }} 기록
+  </div>
+</div>
+
+<div style="display:flex; gap:10px; margin-top:4px;">
+  <a href="/edit/{{ place.id }}" class="btn btn-primary" style="flex:1; text-align:center;">✏️ 수정</a>
+  <form method="post" action="/delete/{{ place.id }}" style="flex:1;" onsubmit="return confirm('삭제할까요?')">
+    <button type="submit" class="btn btn-danger" style="width:100%;">🗑️ 삭제</button>
+  </form>
+</div>
+<a href="/" class="btn btn-secondary btn-block" style="margin-top:10px;">← 목록으로</a>
+
+{% endblock %}

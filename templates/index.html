@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block hero %}
+<div class="hero">
+  <div class="hero-emoji">🌍</div>
+  <div class="hero-title">나만의 여행 지도</div>
+  <div class="hero-sub">가고 싶은 곳, 다녀온 곳을 모두 기록해요</div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<!-- 통계 -->
+<div class="stat-bar">
+  {% set counts = {'맛집': 0, '카페': 0, '숙소': 0, '여행지': 0} %}
+  {% for p in places %}{% set _ = counts.update({p.category: counts[p.category] + 1}) %}{% endfor %}
+  <div class="stat-item"><div class="stat-num">🍽️</div><div class="stat-label">맛집</div></div>
+  <div class="stat-item"><div class="stat-num">☕</div><div class="stat-label">카페</div></div>
+  <div class="stat-item"><div class="stat-num">🏨</div><div class="stat-label">숙소</div></div>
+  <div class="stat-item"><div class="stat-num">🗺️</div><div class="stat-label">여행지</div></div>
+</div>
+
+<!-- 카테고리 탭 -->
+<div class="cat-tabs">
+  <a href="/?q={{ q }}&region={{ region }}" class="cat-tab {% if not selected_category %}active{% endif %}">전체 ✨</a>
+  <a href="/?category=맛집&q={{ q }}&region={{ region }}" class="cat-tab {% if selected_category == '맛집' %}active{% endif %}">🍽️ 맛집</a>
+  <a href="/?category=카페&q={{ q }}&region={{ region }}" class="cat-tab {% if selected_category == '카페' %}active{% endif %}">☕ 카페</a>
+  <a href="/?category=숙소&q={{ q }}&region={{ region }}" class="cat-tab {% if selected_category == '숙소' %}active{% endif %}">🏨 숙소</a>
+  <a href="/?category=여행지&q={{ q }}&region={{ region }}" class="cat-tab {% if selected_category == '여행지' %}active{% endif %}">🗺️ 여행지</a>
+</div>
+
+<!-- 검색 바 -->
+<form method="get" action="/">
+  <input type="hidden" name="category" value="{{ selected_category }}">
+  <div class="filter-bar">
+    <input type="text" name="q" placeholder="🔍  장소 검색..." value="{{ q }}">
+    <input type="text" name="region" placeholder="📍 지역" value="{{ region }}" style="max-width: 100px;">
+    <button type="submit" class="btn btn-primary" style="padding: 11px 16px;">검색</button>
+  </div>
+</form>
+
+<!-- 장소 목록 -->
+{% if places %}
+  <div style="font-size:0.82rem; color:#bbb; font-weight:700; margin-bottom:10px; margin-left:2px;">
+    {{ places|length }}곳 찾았어요
+  </div>
+
+  {% for place in places %}
+  <div class="card">
+    <div class="place-card">
+      {% if place.photo_url %}
+        <img src="{{ place.photo_url }}" class="place-thumb" alt="사진" onerror="this.style.display='none'">
+      {% else %}
+        <div class="place-thumb-placeholder {{ place.category }}">
+          {% if place.category == '맛집' %}🍽️
+          {% elif place.category == '카페' %}☕
+          {% elif place.category == '숙소' %}🏨
+          {% else %}🗺️{% endif %}
+        </div>
+      {% endif %}
+
+      <div class="place-info">
+        <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+          <span class="badge badge-{{ place.category }}">{{ place.category }}</span>
+          {% if place.region %}
+            <span style="font-size:0.78rem; color:#ccc; font-weight:700;">{{ place.region }}</span>
+          {% endif %}
+        </div>
+
+        <div class="place-name">
+          <a href="/detail/{{ place.id }}" style="text-decoration:none; color:#2d2d2d;">{{ place.name }}</a>
+          <a href="https://map.kakao.com/link/search/{{ (place.address if place.address else ((place.region + ' ' + place.name) if place.region else place.name)) | urlencode }}"
+             target="_blank" rel="noopener"
+             style="font-size:0.72rem; background:#FFCD00; color:#3A1D1D; border-radius:6px; padding:2px 7px; text-decoration:none; font-weight:800; white-space:nowrap;">
+            🗺️ 지도
+          </a>
+        </div>
+
+        {% if place.address %}
+          <div class="place-meta">📍 {{ place.address }}</div>
+        {% endif %}
+        {% if place.phone %}
+          <div class="place-meta">📞 {{ place.phone }}</div>
+        {% endif %}
+
+        <div class="place-actions">
+          <a href="/detail/{{ place.id }}" class="btn btn-secondary" style="font-size:0.8rem; padding:6px 12px;">보기</a>
+          <a href="/edit/{{ place.id }}" class="btn btn-secondary" style="font-size:0.8rem; padding:6px 12px;">✏️ 수정</a>
+          <form method="post" action="/delete/{{ place.id }}" style="display:inline;" onsubmit="return confirm('삭제할까요?')">
+            <button type="submit" class="btn btn-danger" style="font-size:0.8rem; padding:6px 12px;">🗑️</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+{% else %}
+  <div class="empty">
+    <div class="empty-icon">🧳</div>
+    <div class="empty-title">아직 기록된 장소가 없어요</div>
+    <div class="empty-sub">우측 하단 ＋ 버튼으로 첫 장소를 추가해보세요!</div>
+  </div>
+{% endif %}
+
+{% endblock %}
